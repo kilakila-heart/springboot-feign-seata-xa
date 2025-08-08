@@ -38,15 +38,16 @@ public class TccConsumerStarter {
         }
 
         ClassPathXmlApplicationContext applicationContext = new ClassPathXmlApplicationContext("spring/seata-dubbo-reference.xml");
-        tccTransactionService = (TccTransactionService)applicationContext.getBean("tccTransactionService");
+        tccTransactionService = (TccTransactionService) applicationContext.getBean("tccTransactionService");
 
         //分布式事务提交demo
-        transactionCommitDemo();
+        String tXid = transactionCommitDemo();
+        tccTransactionService.checkBranchTransaction(tXid, false);
         //分布式事务回滚demo
-        transactionRollbackDemo();
+//        transactionRollbackDemo();
     }
 
-    private static void transactionCommitDemo() throws InterruptedException {
+    private static String transactionCommitDemo() throws InterruptedException {
         String txId = tccTransactionService.doTransactionCommit();
         System.out.println(txId);
 //        //wait commit
@@ -55,10 +56,11 @@ public class TccConsumerStarter {
         Assert.isTrue(StringUtils.isNotEmpty(txId), "事务开启失败");
 
         if (isInE2ETest()) {
-            String res =  "{\"res\": \"commit\"}";
+            String res = "{\"res\": \"commit\"}";
             writeE2EResFile(res, "commit.yaml");
         }
         System.out.println("transaction commit demo finish.");
+        return txId;
     }
 
     private static void transactionRollbackDemo() throws InterruptedException {
@@ -73,7 +75,7 @@ public class TccConsumerStarter {
 //        Thread.sleep(3000);
 
         if (isInE2ETest()) {
-            String res =  "{\"res\": \"rollback\"}";
+            String res = "{\"res\": \"rollback\"}";
             writeE2EResFile(res, "rollback.yaml");
         }
         System.out.println("transaction rollback demo finish.");

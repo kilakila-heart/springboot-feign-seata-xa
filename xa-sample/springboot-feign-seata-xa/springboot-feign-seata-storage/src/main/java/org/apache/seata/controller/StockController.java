@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RestController;
 
 import javax.annotation.Resource;
+import java.util.Random;
 
 @RestController
 public class StockController {
@@ -37,6 +38,12 @@ public class StockController {
     public String deduct(String commodityCode, int count) {
         try {
             storageService.deduct(commodityCode, count);
+            Random random = new Random();
+            // 生成 0-9 随机整数
+            int number = random.nextInt(10);
+            if (number > 5) {
+                System.out.println(1 / 0);
+            }
         } catch (Exception ex) {
             LOGGER.error("deduct err,", ex);
             throw ex;

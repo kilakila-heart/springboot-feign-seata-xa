@@ -16,14 +16,15 @@
  */
 package org.apache.seata.action.impl;
 
+import org.apache.seata.action.ResultHolder;
 import org.apache.seata.action.TccActionTwo;
 import org.apache.seata.rm.tcc.api.BusinessActionContext;
 import org.apache.seata.rm.tcc.api.BusinessActionContextParameter;
 import org.apache.seata.rm.tcc.api.TwoPhaseBusinessAction;
-import org.apache.seata.action.ResultHolder;
 import org.springframework.util.Assert;
 
 import java.util.List;
+import java.util.Random;
 
 /**
  * The type Tcc action two.
@@ -34,11 +35,16 @@ public class TccActionTwoImpl implements TccActionTwo {
 
     @Override
     @TwoPhaseBusinessAction(name = "DubboTccActionTwo", commitMethod = "commit", rollbackMethod = "rollback")
-    public boolean prepare(BusinessActionContext actionContext,  @BusinessActionContextParameter(paramName = "b") String b,
+    public boolean prepare(BusinessActionContext actionContext, @BusinessActionContextParameter(paramName = "b") String b,
                            @BusinessActionContextParameter(paramName = "c", index = 1) List list) {
         String xid = actionContext.getXid();
+        Random random = new Random();
+        // 生成 0-9 随机整数
         System.out.println("TccActionTwo prepare, xid:" + xid + ", b:" + b + ", c:" + list.get(1));
-        return true;
+        // 随机返回true或者false
+        Random rand = new Random();
+        boolean result = rand.nextBoolean(); // 随机返回 true 或 false
+        return result;
     }
 
     @Override
@@ -47,8 +53,8 @@ public class TccActionTwoImpl implements TccActionTwo {
         Assert.isTrue(actionContext.getActionContext("b") != null);
         Assert.isTrue(actionContext.getActionContext("c") != null);
         System.out.println(
-            "TccActionTwo commit, xid:" + xid + ", b:" + actionContext.getActionContext("b") + ", c:" + actionContext
-                .getActionContext("c"));
+                "TccActionTwo commit, xid:" + xid + ", b:" + actionContext.getActionContext("b") + ", c:" + actionContext
+                        .getActionContext("c"));
         ResultHolder.setActionTwoResult(xid, "T");
         return true;
     }
@@ -59,8 +65,8 @@ public class TccActionTwoImpl implements TccActionTwo {
         Assert.isTrue(actionContext.getActionContext("b") != null);
         Assert.isTrue(actionContext.getActionContext("c") != null);
         System.out.println(
-            "TccActionTwo rollback, xid:" + xid + ", b:" + actionContext.getActionContext("b") + ", c:" + actionContext
-                .getActionContext("c"));
+                "TccActionTwo rollback, xid:" + xid + ", b:" + actionContext.getActionContext("b") + ", c:" + actionContext
+                        .getActionContext("c"));
         ResultHolder.setActionTwoResult(xid, "R");
         return true;
     }

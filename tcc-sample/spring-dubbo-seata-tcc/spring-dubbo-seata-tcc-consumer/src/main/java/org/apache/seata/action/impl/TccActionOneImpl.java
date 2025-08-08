@@ -23,6 +23,8 @@ import org.apache.seata.action.ResultHolder;
 import org.apache.seata.action.TccActionOne;
 import org.springframework.util.Assert;
 
+import java.util.Random;
+
 public class TccActionOneImpl implements TccActionOne {
 
     @Override
@@ -30,7 +32,10 @@ public class TccActionOneImpl implements TccActionOne {
     public boolean prepare(BusinessActionContext actionContext,@BusinessActionContextParameter(paramName = "a") int a) {
         String xid = actionContext.getXid();
         System.out.println("TccActionOne prepare, xid:" + xid + ", a:" + a);
-        return true;
+        // 随机返回true或者false
+        Random rand = new Random();
+        boolean result = rand.nextBoolean(); // 随机返回 true 或 false
+        return result;
     }
 
     @Override
